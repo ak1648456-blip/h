@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxury Call Dialer</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:black;
+  color:gold;
+  text-align:center;
+}
+
+h2{
+  margin-top:20px;
+}
+
+#display{
+  font-size:28px;
+  margin:20px;
+  letter-spacing:2px;
+  min-height:35px;
+}
+
+.dialpad{
+  width:280px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+button{
+  padding:20px;
+  font-size:20px;
+  border-radius:50%;
+  border:none;
+  background:#111;
+  color:gold;
+  box-shadow:0 0 10px gold;
+}
+
+button:active{
+  background:gold;
+  color:black;
+}
+
+.call-btn{
+  background:green;
+  color:white;
+  grid-column:2;
+}
+
+.back-btn{
+  background:#333;
+}
+
+#timer{
+  margin-top:15px;
+  font-size:18px;
+}
+
+#counter{
+  margin-top:10px;
+  font-size:16px;
+}
+
+#popup{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.8);
+}
+
+.popup-content{
+  background:black;
+  border:2px solid gold;
+  padding:20px;
+  margin:100px auto;
+  width:90%;
+  max-width:300px;
+  border-radius:10px;
+}
+
+input,select{
+  width:90%;
+  padding:8px;
+  margin:5px;
+  border:1px solid gold;
+  background:black;
+  color:gold;
+}
+
+.submit-btn{
+  background:gold;
+  color:black;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Luxury Call Dialer</h2>
+<div id="display"></div>
+<div id="timer">00:00</div>
+<div id="counter">Today Calls: 0</div>
+
+<div class="dialpad">
+  <button onclick="press('1')">1</button>
+  <button onclick="press('2')">2</button>
+  <button onclick="press('3')">3</button>
+  <button onclick="press('4')">4</button>
+  <button onclick="press('5')">5</button>
+  <button onclick="press('6')">6</button>
+  <button onclick="press('7')">7</button>
+  <button onclick="press('8')">8</button>
+  <button onclick="press('9')">9</button>
+  <button onclick="press('*')">*</button>
+  <button onclick="press('0')">0</button>
+  <button onclick="press('#')">#</button>
+  <button class="back-btn" onclick="backspace()">⌫</button>
+  <button class="call-btn" onclick="makeCall()">📞</button>
+</div>
+
+<div id="popup">
+  <div class="popup-content">
+    <h3>Call Feedback</h3>
+    <input type="text" id="feedback" placeholder="Enter Feedback" required>
+    <select id="status">
+      <option value="">Select Status</option>
+      <option>Interested</option>
+      <option>Not Interested</option>
+      <option>Call Back</option>
+      <option>Switched Off</option>
+    </select>
+    <br>
+    <button class="submit-btn" onclick="submitData()">Submit</button>
+  </div>
+</div>
+
+<script>
+let number="";
+let timerInterval;
+let seconds=0;
+let todayCalls=0;
+let startTime="";
+
+function press(num){
+  number+=num;
+  document.getElementById("display").innerText=number;
+}
+
+function backspace(){
+  number=number.slice(0,-1);
+  document.getElementById("display").innerText=number;
+}
+
+function makeCall(){
+  if(number==="") return;
+
+  startTime=new Date().toLocaleTimeString();
+  window.location.href="tel:"+number;
+
+  seconds=0;
+  timerInterval=setInterval(()=>{
+    seconds++;
+    let min=Math.floor(seconds/60);
+    let sec=seconds%60;
+    document.getElementById("timer").innerText=
+      (min<10?"0"+min:min)+":"+(sec<10?"0"+sec:sec);
+  },1000);
+
+  setTimeout(()=>{
+    clearInterval(timerInterval);
+    document.getElementById("popup").style.display="block";
+  },3000);
+}
+
+function submitData(){
+  let feedback=document.getElementById("feedback").value;
+  let status=document.getElementById("status").value;
+
+  if(feedback==="" || status===""){
+    alert("Feedback aur Status mandatory hai!");
+    return;
+  }
+
+  fetch("https://script.google.com/macros/s/AKfycbwvWNsWjgYw9PWZcEt-I0ob7J04BohZrH1aGet3HCsjgZhEzEqoHAc82rgRw5mfPvaY/exec",{
+    method:"POST",
+    body:JSON.stringify({
+      date:new Date().toLocaleDateString(),
+      name:"",
+      number:number,
+      startTime:startTime,
+      endTime:new Date().toLocaleTimeString(),
+      feedback:feedback,
+      status:status
+    })
+  });
+
+  todayCalls++;
+  document.getElementById("counter").innerText="Today Calls: "+todayCalls;
+
+  document.getElementById("popup").style.display="none";
+  document.getElementById("feedback").value="";
+  document.getElementById("status").value="";
+  number="";
+  document.getElementById("display").innerText="";
+  document.getElementById("timer").innerText="00:00";
+}
+</script>
+
+</body>
+</html>
